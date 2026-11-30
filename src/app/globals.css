@@ -1,0 +1,29 @@
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: #000 !important;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-fade-in {
+  animation: fade-in 1s ease-out forwards;
+}
+.glow-btn {
+  transition: all 0.2s ease;
+}
+.glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px #22c55e;
+}
+.glow-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 6px #22c55e;
+}
