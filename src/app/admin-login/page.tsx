@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("https://pansfootballapi-production.up.railway.app/api/auth/national-login", {
+      const res = await fetch("https://pansfootballapi-production-cc4dc1f9.up.railway.app/api/auth/national-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ secretKey })
