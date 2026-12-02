@@ -9,7 +9,7 @@ function PlayerContent() {
   const [player, setPlayer] = useState<any>(null);
 
   const load = async () => {
-    const res = await fetch("https://pansfootballapi-production.up.railway.app/api/players");
+    const res = await fetch("https://pansfootball-api-production.up.railway.app/api/players");
     const players = await res.json();
     setPlayer(players.find((p: any) => p.id === id));
   };
@@ -17,7 +17,7 @@ function PlayerContent() {
   useEffect(() => { load(); }, [id]);
 
   const changePoints = async (change: number) => {
-    await fetch(`https://pansfootballapi-production.up.railway.app/api/players/${id}/points`, {
+    await fetch(`https://pansfootball-api-production.up.railway.app/api/players/${id}/points`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ change })
@@ -26,7 +26,7 @@ function PlayerContent() {
   };
 
   const addStat = async (statName: string) => {
-    await fetch(`https://pansfootballapi-production.up.railway.app/api/players/${id}/add-stat`, {
+    await fetch(`https://pansfootball-api-production.up.railway.app/api/players/${id}/add-stat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ statName })
@@ -62,7 +62,7 @@ function PlayerContent() {
 
       <div style={{ display: "flex", gap: 24, alignItems: "center", marginBottom: 30 }}>
         {player.photoUrl && (
-          <img src={`https://pansfootballapi-production.up.railway.app${player.photoUrl}`} alt="" style={{ width: 100, height: 100, borderRadius: 12, objectFit: "cover" }} />
+          <img src={`https://pansfootball-api-production.up.railway.app${player.photoUrl}`} alt="" style={{ width: 100, height: 100, borderRadius: 12, objectFit: "cover" }} />
         )}
         <div>
           <h1 style={{ margin: 0 }}>{player.fullName}</h1>
@@ -108,7 +108,7 @@ function PlayerContent() {
       }}>
         <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", textAlign: "center" }}>
           {player.photoUrl ? (
-            <img src={`https://pansfootballapi-production.up.railway.app${player.photoUrl}`} alt="" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: "3px solid #22c55e" }} />
+            <img src={`https://pansfootball-api-production.up.railway.app${player.photoUrl}`} alt="" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: "3px solid #22c55e" }} />
           ) : (
             <div style={{ width: 72, height: 72, borderRadius: "50%", background: "#22c55e", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: 18 }}>
               {player.jerseyNumber}

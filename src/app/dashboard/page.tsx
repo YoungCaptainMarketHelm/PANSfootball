@@ -56,11 +56,11 @@ const toggleDark = () => {
   const border = darkMode ? "#333" : "#e5e7eb";
 
   const loadPlayers = () => {
-    fetch("https://pansfootballapi-production.up.railway.app/api/players").then(r => r.json()).then(setPlayers);
+    fetch("https://pansfootball-api-production.up.railway.app/api/players").then(r => r.json()).then(setPlayers);
   };
 
   const loadNotifs = () => {
-    fetch("https://pansfootballapi-production.up.railway.app/api/auth/notifications").then(r => r.json()).then(setNotifications);
+    fetch("https://pansfootball-api-production.up.railway.app/api/auth/notifications").then(r => r.json()).then(setNotifications);
   };
 
   useEffect(() => { loadPlayers(); loadNotifs(); }, []);
@@ -70,7 +70,7 @@ const toggleDark = () => {
   };
 
   const saveTotw = async () => {
-    await fetch("https://pansfootballapi-production.up.railway.app/api/auth/notifications", {
+    await fetch("https://pansfootball-api-production.up.railway.app/api/auth/notifications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -82,8 +82,19 @@ const toggleDark = () => {
     alert("Team of the Week saved");
   };
 
-  const sorted = [...players].sort((a, b) => a.fullName.localeCompare(b.fullName));
+  const [revealStage, setRevealStage] = useState("none");
 
+useEffect(() => {
+  fetch("https://pansfootball-api-production.up.railway.app/api/settings")
+    .then(r => r.json())
+    .then(d => setRevealStage(d.revealStage || "none"));
+}, []);
+
+const limit = revealStage === "top5" ? 5 : revealStage === "top3" ? 3 : revealStage === "winner" ? 1 : 10;
+const showcase = [...players].sort((a, b) => b.totalPoints - a.totalPoints).slice(0, limit)
+  .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  const sorted = [...players].sort((a, b) => a.fullName.localeCompare(b.fullName));
+  
   return (
     <div style={{ minHeight: "100vh", background: bg, color: text, padding: "20px" }}>
       <div style={{ maxWidth: "1200px", margin: "0 auto", position: "relative" }}>
@@ -140,7 +151,7 @@ const toggleDark = () => {
               return (
                 <div key={p.id} style={{ position: "absolute", top: c.top, left: c.left, transform: "translate(-50%, -50%)", textAlign: "center" }}>
                   <img
-                    src={p.photoUrl ? `https://pansfootballapi-production.up.railway.app${p.photoUrl}` : "/logo.png"}
+                    src={p.photoUrl ? `https://pansfootball-api-production.up.railway.app${p.photoUrl}` : "/logo.png"}
                     alt=""
                     style={{ width: 46, height: 46, borderRadius: "50%", objectFit: "cover", border: "3px solid #3b82f6" }}
                   />
@@ -160,36 +171,68 @@ const toggleDark = () => {
             Players from your chapter (filtering will be added when chapters are linked).
           </p>
           {sorted.slice(0, 8).map(p => (
-            <div key={p.id} onClick={() => router.push(`/dashboard/player/${p.id}`)} style={{ padding: "10px 0", borderBottom: `1px solid ${border}`, cursor: "pointer" }}>
-              {p.fullName} • {p.position} • {p.totalPoints} pts
-            </div>
-          ))}
+  <div
+    key={p.id}
+    onClick={() => router.push(`/dashboard/player/${p.id}`)}
+    style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderBottom: `1px solid ${border}`, cursor: "pointer" }}
+  >
+    <img
+      src={p.photoUrl ? `https://pansfootball-api-production.up.railway.app${p.photoUrl}` : "/logo.png"}
+      alt=""
+      style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover", border: "2px solid #22c55e", flexShrink: 0 }}
+    />
+    <div>
+      <strong>{p.fullName}</strong>
+      <div style={{ fontSize: "13px", color: "#888" }}>{p.position} • {p.totalPoints} pts</div>
+    </div>
+  </div>
+))}
         </div>
+
+        {revealStage !== "none" && (
+  <div style={{ background: card, borderRadius: "16px", padding: "20px", border: `1px solid ${border}`, marginBottom: "24px" }}>
+    <h2>{revealStage === "winner" ? "Pharma d’Or" : "Selected players"}</h2>
+    {showcase.map(p => (
+      <div key={p.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderBottom: `1px solid ${border}` }}>
+        <img src={p.photoUrl ? `https://pansfootball-api-production.up.railway.app${p.photoUrl}` : "/logo.png"} alt="" style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover" }} />
+        <div><strong>{p.fullName}</strong><div style={{ fontSize: "13px", color: "#888" }}>{p.position}</div></div>
+      </div>
+    ))}
+  </div>
+)}
 
         {/* All Players (Alphabetical) */}
         <div style={{ background: card, borderRadius: "16px", padding: "20px", border: `1px solid ${border}` }}>
           <h2>All Players (Alphabetical)</h2>
           {sorted.map(p => (
-            <div
-              key={p.id}
-              onClick={() => router.push(`/dashboard/player/${p.id}`)}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", borderBottom: `1px solid ${border}`, cursor: "pointer" }}
-            >
-              <div>
-                <strong>{p.fullName}</strong> • {p.position} #{p.jerseyNumber}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                <span style={{ fontWeight: "bold", color: "#22c55e" }}>{p.totalPoints} pts</span>
-                <span style={{ fontSize: "12px", color: "#888" }}>Tap to edit →</span>
-                <button
-                  onClick={(e) => { e.stopPropagation(); toggleTotw(p.id); }}
-                  style={{ fontSize: "12px", padding: "4px 10px", borderRadius: "6px", border: `1px solid ${border}`, background: "transparent", color: text }}
-                >
-                  {totw.includes(p.id) ? "✓ TOTW" : "+ TOTW"}
-                </button>
-              </div>
-            </div>
-          ))}
+  <div
+    key={p.id}
+    onClick={() => router.push(`/dashboard/player/${p.id}`)}
+    style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: `1px solid ${border}`, cursor: "pointer", gap: "12px" }}
+  >
+    <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+      <img
+        src={p.photoUrl ? `https://pansfootball-api-production.up.railway.app${p.photoUrl}` : "/logo.png"}
+        alt=""
+        style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: "2px solid #22c55e", flexShrink: 0 }}
+      />
+      <div>
+        <strong>{p.fullName}</strong>
+        <div style={{ fontSize: "13px", color: "#888" }}>{p.position} #{p.jerseyNumber}</div>
+      </div>
+    </div>
+    <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
+      <span style={{ fontWeight: "bold", color: "#22c55e" }}>{p.totalPoints} pts</span>
+      <span style={{ fontSize: "12px", color: "#888" }}>Tap to edit →</span>
+      <button
+        onClick={(e) => { e.stopPropagation(); toggleTotw(p.id); }}
+        style={{ fontSize: "12px", padding: "4px 10px", borderRadius: "6px", border: `1px solid ${border}`, background: "transparent", color: text }}
+      >
+        {totw.includes(p.id) ? "✓ TOTW" : "+ TOTW"}
+      </button>
+    </div>
+  </div>
+))}
         </div>
       </div>
     </div>

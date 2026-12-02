@@ -17,7 +17,7 @@ export default function GetAccessPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("https://pansfootballapi-production.up.railway.app/api/accessrequests", {
+      const res = await fetch("https://pansfootball-api-production.up.railway.app/api/accessrequests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form)

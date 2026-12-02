@@ -23,7 +23,7 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("https://pansfootballapi-production.up.railway.app/auth/login", {
+      const res = await fetch("https://pansfootball-api-production.up.railway.app/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -119,7 +119,7 @@ export default function LoginPage() {
                 onClick={async () => {
   const email = prompt("Enter your email:");
   if (!email) return;
-  const res = await fetch("https://pansfootballapi-production.up.railway.app/api/auth/forgot-password", {
+  const res = await fetch("https://pansfootball-api-production.up.railway.app/api/auth/forgot-password", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email })
@@ -138,7 +138,7 @@ export default function LoginPage() {
             <button
               type="button"
               className="glow-btn"
-              onClick={() => window.location.href = "https://pansfootballapi-production.up.railway.app/api/auth/google-login"}
+              onClick={() => window.location.href = "https://pansfootball-api-production.up.railway.app/api/auth/google-login"}
               style={{ width: "100%", padding: "14px", border: `1px solid ${border}`, borderRadius: "8px", background: "transparent", color: text, fontSize: "15px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24">

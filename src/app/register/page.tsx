@@ -47,7 +47,7 @@ function RegisterForm() {
     };
 
     try {
-      const res = await fetch("https://pansfootballapi-production.up.railway.app/api/auth/register", {
+      const res = await fetch("https://pansfootball-api-production.up.railway.app/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
