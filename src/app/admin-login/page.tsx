@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
   const [secretKey, setSecretKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const router = useRouter();
 
@@ -55,14 +56,19 @@ export default function AdminLoginPage() {
           <h1 style={{ textAlign: "center", marginBottom: "8px" }}>Admin Login</h1>
           <p style={{ textAlign: "center", color: "#666", marginBottom: "24px", fontSize: "14px" }}>National PANS DOS Access</p>
           <form onSubmit={handleSubmit}>
-            <input
-              type="password"
-              placeholder="Enter Secret Access Key"
-              value={secretKey}
-              onChange={(e) => setSecretKey(e.target.value)}
-              style={{ width: "100%", padding: "14px", marginBottom: "16px", borderRadius: "8px", border: `1px solid ${border}`, background: darkMode ? "#1a1a1a" : "#f9f9f9", color: text }}
-              required
-            />
+            <div style={{ position: "relative", marginBottom: "16px" }}>
+              <input
+                type={showKey ? "text" : "password"}
+                placeholder="Enter Secret Access Key"
+                value={secretKey}
+                onChange={(e) => setSecretKey(e.target.value)}
+                style={{ width: "100%", padding: "14px 40px 14px 14px", borderRadius: "8px", border: `1px solid ${border}`, background: darkMode ? "#1a1a1a" : "#f9f9f9", color: text }}
+                required
+              />
+              <span onClick={() => setShowKey(!showKey)} style={{ position: "absolute", right: 12, top: 14, cursor: "pointer", fontSize: "18px" }}>
+                {showKey ? "🙈" : "👁️"}
+              </span>
+            </div>
             <button type="submit" className="glow-btn" style={{ width: "100%", padding: "14px", background: "#22c55e", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "600" }}>
               Login as National DOS
             </button>

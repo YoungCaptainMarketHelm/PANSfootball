@@ -10,6 +10,8 @@ function RegisterForm() {
   const googleEmail = searchParams.get("email") || "";
 
   const [darkMode, setDarkMode] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [form, setForm] = useState({
     fullName: "",
     email: googleEmail,
@@ -35,8 +37,21 @@ function RegisterForm() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const passwordValid = form.password.length >= 8 && /[A-Z]/.test(form.password) && /[0-9]/.test(form.password);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isGoogle) {
+      if (form.password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+      }
+      if (!passwordValid) {
+        alert("Password must be at least 8 characters, with 1 uppercase letter and 1 number");
+        return;
+      }
+    }
+
     const payload = {
       fullName: form.fullName,
       email: form.email,
@@ -100,7 +115,16 @@ function RegisterForm() {
             {!isGoogle && (
               <>
                 <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} style={inputStyle} required />
-                <input name="password" type="password" placeholder="Password" value={form.password} onChange={handleChange} style={inputStyle} required />
+                <div style={{ position: "relative" }}>
+                  <input name="password" type={showPassword ? "text" : "password"} placeholder="Password" value={form.password} onChange={handleChange} style={inputStyle} required />
+                  <span onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: 12, top: 12, cursor: "pointer" }}>
+                    {showPassword ? "🙈" : "👁️"}
+                  </span>
+                </div>
+                <input type={showPassword ? "text" : "password"} placeholder="Confirm Password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} style={inputStyle} required />
+                <p style={{ fontSize: "12px", color: passwordValid ? "#22c55e" : "#888", marginTop: -8, marginBottom: 12 }}>
+                  Min 8 characters, 1 uppercase, 1 number
+                </p>
               </>
             )}
             {isGoogle && <input value={form.email} disabled style={{ ...inputStyle, background: "#333" }} />}

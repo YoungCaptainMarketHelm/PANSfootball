@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const router = useRouter();
 
@@ -23,19 +24,18 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("https://pansfootball-api-production.up.railway.app/auth/login", {
+      const res = await fetch("https://pansfootball-api-production.up.railway.app/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
       });
       if (res.ok) {
-        alert("Login successful");
         router.push("/dashboard");
       } else {
-        alert("Invalid email or password");
+        alert("Invalid email or password, or account not yet approved");
       }
     } catch {
-      alert("Cannot reach backend. Make sure the API is running on port 5231");
+      alert("Cannot reach backend");
     }
   };
 
@@ -54,12 +54,7 @@ export default function LoginPage() {
         .glow-btn:active { transform: translateY(1px); }
       `}</style>
 
-      <div style={{
-        background: bg,
-        color: text,
-        padding: "40px 20px 100px",
-        minHeight: "120vh"
-      }}>
+      <div style={{ background: bg, color: text, padding: "40px 20px 100px", minHeight: "120vh" }}>
         <div style={{ width: "100%", maxWidth: "400px", margin: "0 auto" }}>
           <div style={{ textAlign: "right", marginBottom: "20px" }}>
             <button onClick={toggleDark} style={{
@@ -103,30 +98,35 @@ export default function LoginPage() {
                 style={{ width: "100%", padding: "14px", marginBottom: "16px", borderRadius: "8px", border: `1px solid ${border}`, background: inputBg, color: text, fontSize: "15px" }}
                 required
               />
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={{ width: "100%", padding: "14px", marginBottom: "20px", borderRadius: "8px", border: `1px solid ${border}`, background: inputBg, color: text, fontSize: "15px" }}
-                required
-              />
+              <div style={{ position: "relative", marginBottom: "20px" }}>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  style={{ width: "100%", padding: "14px 40px 14px 14px", borderRadius: "8px", border: `1px solid ${border}`, background: inputBg, color: text, fontSize: "15px" }}
+                  required
+                />
+                <span onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: 12, top: 14, cursor: "pointer", fontSize: "18px" }}>
+                  {showPassword ? "🙈" : "👁️"}
+                </span>
+              </div>
               <button type="submit" className="glow-btn" style={{ width: "100%", padding: "14px", background: "#22c55e", color: "#fff", border: "none", borderRadius: "8px", fontSize: "16px", fontWeight: "600", cursor: "pointer" }}>
                 Login
               </button>
               <button
                 type="button"
                 onClick={async () => {
-  const email = prompt("Enter your email:");
-  if (!email) return;
-  const res = await fetch("https://pansfootball-api-production.up.railway.app/api/auth/forgot-password", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email })
-  });
-  const data = await res.json();
-  alert(data.message + (data.token ? "\nToken: " + data.token : ""));
-}}
+                  const email = prompt("Enter your email:");
+                  if (!email) return;
+                  const res = await fetch("https://pansfootball-api-production.up.railway.app/api/auth/forgot-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                  });
+                  const data = await res.json();
+                  alert(data.message + (data.token ? "\nToken: " + data.token : ""));
+                }}
                 style={{ width: "100%", marginTop: "8px", padding: "8px", background: "transparent", color: "#666", border: "none", fontSize: "13px", cursor: "pointer" }}
               >
                 Forgot Password?

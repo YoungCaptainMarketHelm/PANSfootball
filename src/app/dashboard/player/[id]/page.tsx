@@ -91,7 +91,7 @@ function PlayerContent() {
               cursor: "pointer"
             }}
           >
-            {s.name} ({s.pts > 0 ? "+" : ""}{s.pts})
+            {s.name}
           </button>
         ))}
       </div>

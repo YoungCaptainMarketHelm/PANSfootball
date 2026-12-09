@@ -24,20 +24,9 @@ export default function AdminDashboard() {
   const [revealStage, setRevealStage] = useState<RevealStage>("top10");
   const [maxChapters, setMaxChapters] = useState(40);
   const [events, setEvents] = useState<any[]>([]);
-const [draft, setDraft] = useState({ name: "", eventDate: "", rules: "", qualifiedTeams: "" });
-
-const loadEvents = () => fetch("https://pansfootball-api-production.up.railway.app/api/events").then(r => r.json()).then(setEvents);
-useEffect(() => { loadEvents(); }, []);
-
-const saveEvent = async (ev: any) => {
-  await fetch(ev.id ? `https://pansfootball-api-production.up.railway.app/api/events/${ev.id}` : "https://pansfootball-api-production.up.railway.app/api/events", {
-    method: ev.id ? "PUT" : "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(ev)
-  });
-  setDraft({ name: "", eventDate: "", rules: "", qualifiedTeams: "" });
-  loadEvents();
-};
+  const [draft, setDraft] = useState({ name: "", eventDate: "", rules: "", qualifiedTeams: "" });
+  const [localDos, setLocalDos] = useState<any[]>([]);
+  const [selectedDos, setSelectedDos] = useState<any>(null);
 
   const bg = darkMode ? "#0f0f0f" : "#f8fafc";
   const card = darkMode ? "#1a1a1a" : "#ffffff";
@@ -52,7 +41,6 @@ const saveEvent = async (ev: any) => {
     marginBottom: "20px",
   };
 
-  // Dark mode
   useEffect(() => {
     if (localStorage.getItem("darkMode") === "true") setDarkMode(true);
   }, []);
@@ -63,7 +51,6 @@ const saveEvent = async (ev: any) => {
     localStorage.setItem("darkMode", String(next));
   };
 
-  // Data loading
   const loadData = () => {
     fetch(`${API}/auth/pending-users`).then(r => r.json()).then(setPendingUsers).catch(() => {});
     fetch(`${API}/accessrequests`).then(r => r.json()).then(setAccessRequests).catch(() => {});
@@ -84,23 +71,29 @@ const saveEvent = async (ev: any) => {
       .catch(() => {});
   };
 
+  const loadEvents = () => fetch(`${API}/events`).then(r => r.json()).then(setEvents).catch(() => {});
+
+  const loadDos = () => {
+    fetch(`${API}/auth/local-dos`).then(r => r.json()).then(setLocalDos).catch(() => {});
+  };
+
   useEffect(() => {
     loadData();
     loadNotifs();
     loadStage();
+    loadEvents();
+    loadDos();
   }, []);
 
-  // Actions
   const approveUser = async (id: string) => {
     await fetch(`${API}/auth/approve-user/${id}`, { method: "POST" });
     loadData();
+    loadDos();
     alert("Approved");
   };
 
-  // Saves the reveal stage so every page can read it
   const promptStage = async (stage: RevealStage) => {
     setRevealStage(stage);
-
     try {
       const res = await fetch(`${API}/settings/reveal`, {
         method: "POST",
@@ -109,7 +102,6 @@ const saveEvent = async (ev: any) => {
       });
       if (!res.ok) throw new Error();
 
-      // Notify Local DOS (not when hiding)
       if (stage !== "none") {
         await fetch(`${API}/auth/notifications`, {
           method: "POST",
@@ -126,8 +118,14 @@ const saveEvent = async (ev: any) => {
     }
   };
 
-  const toggleEvent = (id: number) => {
-    setEvents(prev => prev.map(e => (e.id === id ? { ...e, active: !e.active } : e)));
+  const saveEvent = async (ev: any) => {
+    await fetch(ev.id ? `${API}/events/${ev.id}` : `${API}/events`, {
+      method: ev.id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ev)
+    });
+    setDraft({ name: "", eventDate: "", rules: "", qualifiedTeams: "" });
+    loadEvents();
   };
 
   const displayed = topPlayers.slice(0, STAGE_COUNT[revealStage]);
@@ -194,6 +192,29 @@ const saveEvent = async (ev: any) => {
         </div>
 
         <div style={cardStyle}>
+          <h2>Registered Local DOS</h2>
+          {localDos.length === 0 ? (
+            <p style={{ color: "#888" }}>None yet</p>
+          ) : (
+            localDos.map(d => (
+              <div key={d.id} onClick={() => setSelectedDos(d)} style={{ padding: "12px 0", borderBottom: `1px solid ${border}`, cursor: "pointer" }}>
+                <strong>{d.fullName}</strong> — {d.institution}<br />
+                <span style={{ fontSize: "13px", color: "#666" }}>{d.email} • {d.isApproved ? "Approved" : "Pending"}</span>
+              </div>
+            ))
+          )}
+          {selectedDos && (
+            <div style={{ marginTop: 16, padding: 16, background: darkMode ? "#222" : "#f4f4f5", borderRadius: 8 }}>
+              <strong>{selectedDos.fullName}</strong><br />
+              Institution: {selectedDos.institution}<br />
+              Email: {selectedDos.email}<br />
+              Status: {selectedDos.isApproved ? "Approved" : "Waiting"}
+              <button onClick={() => setSelectedDos(null)} style={{ marginTop: 8, background: "transparent", border: "none", color: "#22c55e", cursor: "pointer" }}>Close</button>
+            </div>
+          )}
+        </div>
+
+        <div style={cardStyle}>
           <h2>Top Players ({revealStage === "none" ? "hidden" : revealStage})</h2>
           {displayed.length === 0 ? (
             <p style={{ color: "#888" }}>Hidden</p>
@@ -212,17 +233,22 @@ const saveEvent = async (ev: any) => {
             <div key={ev.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: `1px solid ${border}` }}>
               <div>
                 <strong>{ev.name}</strong><br />
-                <span style={{ fontSize: "13px", color: "#666" }}>{ev.date} • {ev.active ? "Active" : "Inactive"}</span>
+                <span style={{ fontSize: "13px", color: "#666" }}>{ev.eventDate} • {ev.isActive ? "Active" : "Inactive"}</span>
               </div>
               <button
                 className="glow-btn"
-                onClick={() => toggleEvent(ev.id)}
-                style={{ ...btn, background: ev.active ? "#ef4444" : "#22c55e", padding: "8px 14px", borderRadius: "6px" }}
+                onClick={() => saveEvent({ ...ev, isActive: !ev.isActive })}
+                style={{ ...btn, background: ev.isActive ? "#ef4444" : "#22c55e", padding: "8px 14px", borderRadius: "6px" }}
               >
-                {ev.active ? "Deactivate" : "Activate"}
+                {ev.isActive ? "Deactivate" : "Activate"}
               </button>
             </div>
           ))}
+          <div style={{ marginTop: 16 }}>
+            <input placeholder="Event name" value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} style={{ padding: 8, marginRight: 8, borderRadius: 6 }} />
+            <input type="date" value={draft.eventDate} onChange={e => setDraft({ ...draft, eventDate: e.target.value })} style={{ padding: 8, marginRight: 8, borderRadius: 6 }} />
+            <button className="glow-btn" onClick={() => saveEvent(draft)} style={btn}>Add Event</button>
+          </div>
         </div>
 
         <div style={cardStyle}>
